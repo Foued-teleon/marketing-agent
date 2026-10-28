@@ -1,0 +1,21 @@
+# docker compose up -d --build      start (runs every day at schedule.daily_time, emails the spreadsheet)
+# docker compose logs -f            follow the logs
+# docker compose run --rm agent python -m mktagent run      one run now
+# docker compose run --rm agent python -m mktagent doctor   health check
+services:
+  agent:
+    build: .
+    image: teleon-marketing-agent:0.5
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"     # files in data/ and output/ belong to you, not root
+    env_file: .env                        # Bedrock key, SMTP_*, EMAIL_TO
+    environment:
+      MKT_NOTIFY: "off"
+      MKT_WINTASKS: "off"
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+      - ./output:/app/output
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}

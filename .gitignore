@@ -1,0 +1,29 @@
+# Secrets
+.env
+
+# Local settings (copied from config/*.example.yaml by `mktagent init` / the setup scripts)
+config/config.yaml
+config/brand.yaml
+
+# Runtime data: database, backups, logs, spreadsheets
+data/
+data-*/
+output/
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,147 @@
+# Copy to config/config.yaml and adjust. Secrets never go here - use .env.
+data_dir: ./data
+output_dir: ./output        # teleon-research-<date>.xlsx (+ CSV) are written here
+timezone: Europe/Paris
+
+schedule:
+  daily_time: "02:00"         # used by `mktagent daemon` (Docker / VM). Windows task: `mktagent nightly-time`
+
+email:                        # the spreadsheet is emailed after every run (SMTP settings are in .env)
+  enabled: false              # true once SMTP_* is filled in .env - test with `mktagent email-test`
+  to: []                      # e.g. [marketing@teleon.ai, lead@teleon.ai]  (EMAIL_TO in .env overrides)
+  subject: "Teleon market research - {date}"
+  send_when_empty: false      # also email "nothing new today"
+  notify_errors: true         # email the recipients when a run fails
+
+summaries:                    # step 2: the cheap model summarises the best new articles
+  enabled: true
+  max_articles: 25
+  article_chars: 1500         # article text sent per article (the page is read; paywalls fall back to the headline)
+  batch_size: 8               # articles per AI call
+
+research:
+  lookback_days: 7            # news / HN / RSS window; items already stored are never processed again
+  competitor_lookback_days: 30   # competitor blogs (they post weekly-monthly)
+  max_items_per_source: 20
+  top_k: 25                   # items sent to the model after deterministic ranking
+  snippet_chars: 300
+  keywords:                   # topics Teleon wants to own - used for search and relevance
+    - AI governance
+    - AI agent security
+    - agentic AI security
+    - LLM guardrails
+    - prompt injection
+    - EU AI Act
+    - AI audit trail
+    - MCP security
+    - AI compliance
+  exclude_keywords: [crypto, bitcoin, stock price, horoscope]
+  min_relevance: 1.0          # 0 = keep all, 1 = must mention a topic or competitor, 2 = topic in headline
+  google_news: true
+  bing_news: true             # links to the publisher, so the article can be read and summarised
+  news_language: en-US
+  discover_competitor_feeds: true
+  linkedin_keywords:          # needs BRAVE_API_KEY (search snippets only, no scraping)
+    - AI agent governance
+    - AI agent security
+  rss_feeds:                  # verified working feeds
+    - https://artificialintelligenceact.substack.com/feed   # EU AI Act newsletter
+    - https://simonwillison.net/atom/everything/            # Simon Willison - prompt injection, agents
+    - https://genai.owasp.org/feed/                         # OWASP GenAI Security Project
+  hackernews_queries:
+    - AI agent security
+    - prompt injection
+    - MCP security
+    - AI governance
+  subreddits:                 # read via the official Reddit API (needs REDDIT_* in .env)
+    - AI_Agents
+    - LLMDevs
+    - cybersecurity
+  competitors:
+    # --- AI agent security / governance: closest to Teleon ---
+    - name: Zenity
+      domains: [zenity.io]
+      linkedin_slug: zenity
+      watch_pages: [https://zenity.io/platform]
+    - name: Noma Security
+      domains: [noma.security]
+      linkedin_slug: noma-security
+      watch_pages: [https://noma.security/platform]
+    - name: Lasso Security
+      domains: [lasso.security]
+      linkedin_slug: lasso-security
+    - name: Lakera
+      domains: [lakera.ai]
+      linkedin_slug: lakeraai
+      watch_pages: [https://platform.lakera.ai/pricing]
+    - name: Prompt Security
+      domains: [prompt.security]
+      linkedin_slug: prompt-security
+    - name: HiddenLayer
+      domains: [hiddenlayer.com]
+      linkedin_slug: hiddenlayer
+      watch_pages: [https://www.hiddenlayer.com/platform]
+    - name: Pangea
+      domains: [pangea.cloud]
+      linkedin_slug: pangea-cyber
+      watch_pages: [https://pangea.cloud/platform]
+    # --- AI governance & compliance platforms ---
+    - name: Credo AI
+      domains: [credo.ai]
+      linkedin_slug: credoai
+      watch_pages: [https://www.credo.ai/product]
+    - name: Holistic AI
+      domains: [holisticai.com]
+      linkedin_slug: holistic-ai
+    # --- gateways, guardrails, privacy vaults ---
+    - name: Portkey
+      domains: [portkey.ai]
+      linkedin_slug: portkey-ai
+      watch_pages: [https://portkey.ai/pricing]
+    - name: Guardrails AI
+      domains: [guardrailsai.com]
+      linkedin_slug: guardrails-ai
+    - name: Skyflow
+      domains: [skyflow.com]
+      linkedin_slug: skyflow
+    # --- acquired: now big-vendor products (news only; their old sites redirect) ---
+    - name: Prisma AIRS          # Palo Alto Networks (formerly Protect AI)
+    - name: F5 AI Guardrails     # F5 (formerly CalypsoAI)
+
+llm:
+  provider: bedrock           # bedrock | stub (stub = offline, deterministic, zero cost)
+  region: us-east-1           # overridden by AWS_REGION
+  bedrock_api: runtime        # runtime = classic Bedrock (inference profiles, works on every account) | mantle
+  default_model: us.anthropic.claude-haiku-5-5   # cross-region inference profile; eu./apac./global. also exist
+  large_model: null           # e.g. us.anthropic.claude-sonnet-5-5 - used only for steps listed below
+  use_large_for: []           # e.g. [plan]
+  effort: low
+  max_tokens:
+    summarize: 2500           # ceilings incl. thinking tokens; you pay only for what is used
+    analyze: 2500
+    plan: 4000
+  # Bedrock pricing differs from first-party pricing - verify on https://aws.amazon.com/bedrock/pricing/
+  prices_per_mtok:
+    us.anthropic.claude-haiku-5-5: {input: 0.10, output: 0.50}
+    us.anthropic.claude-sonnet-5-5: {input: 2.00, output: 10.00}
+
+budget:
+  daily_usd: 0.50
+  monthly_usd: 10.00
+
+planning:
+  recent_posts_context: 10    # titles of recent posts sent so topics are not repeated
+  near_duplicate_similarity: 0.6   # flags a post too similar to a recent one (Jaccard on words)
+
+platforms:                    # step 3: suggested posts per run (posts_per_run: 0 = summaries only)
+  linkedin:
+    enabled: true
+    posts_per_run: 2          # posts written per night
+    max_chars: 3000
+    max_hashtags: 5
+  reddit:
+    enabled: true
+    posts_per_run: 1
+    targets: [r/AI_Agents, r/LLMDevs]   # subreddits the agent may suggest
+    max_chars: 10000
+    max_hashtags: 0

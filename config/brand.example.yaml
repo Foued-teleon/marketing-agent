@@ -1,0 +1,36 @@
+# Copy to config/brand.yaml. Kept short on purpose: it is sent to the model on every planning call.
+name: Teleon
+website: teleon.ai           # our domain: links to it need no citation
+one_liner: Teleon is the trust and governance layer for AI agents - policy enforcement, audit trails, privacy vault and compliance bundles across any framework or provider.
+audiences:
+  - platform and security engineers shipping AI agents
+  - compliance and risk leads preparing for the EU AI Act
+voice:
+  - clear, technical, practical
+  - confident but never hype
+  - show, don't claim - prefer concrete examples
+do:
+  - teach something useful in every post
+  - reference the research source when citing news
+dont:
+  - no fear-mongering
+  - no competitor bashing
+  - no invented numbers, customers, quotes or testimonials
+banned_phrases:
+  - game-changer
+  - revolutionary
+  - guaranteed
+  - 100% secure
+  - best in the world
+# Factual claims the model MAY make without a research source (keep this list curated).
+claims_allowlist:
+  - Teleon provides policy enforcement for AI agents
+  - Teleon provides audit trails for AI agent actions
+  - Teleon works across agent frameworks and LLM providers
+community_rules:
+  reddit:
+    - no direct product promotion in titles
+    - lead with value, disclose affiliation if the product is mentioned
+    - follow each subreddit's self-promotion rules
+  linkedin:
+    - 3-5 relevant hashtags max
